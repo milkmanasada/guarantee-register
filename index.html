@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="th"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ระบบตรวจสอบทะเบียนคุมเงินประกันสัญญา</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--bg:#f3f5f9;--sf:#fff;--tx:#14213d;--mu:#5d6b82;--ln:#dfe4ec;--nv:#0f2a4a;--gd:#c8a04a;--gr:#0d7a63;--rd:#b42318;--sb:#fdf0d5;--st:#8a5a00;--lb:#e4ecfb;--lt:#1d4a99;--rw:#f7f9fc;--wn:#fdf4e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1424;--sf:#14223a;--tx:#e8edf6;--mu:#9aa9c2;--ln:#2a3a57;--gr:#42c9a6;--rd:#ff8a7a;--sb:#4a3a12;--st:#f0c76a;--lb:#1d3560;--lt:#a9c4f5;--rw:#192a47;--wn:#3a3016}}
+:root[data-theme="dark"]{--bg:#0b1424;--sf:#14223a;--tx:#e8edf6;--mu:#9aa9c2;--ln:#2a3a57;--gr:#42c9a6;--rd:#ff8a7a;--sb:#4a3a12;--st:#f0c76a;--lb:#1d3560;--lt:#a9c4f5;--rw:#192a47;--wn:#3a3016}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font-family:'Noto Sans Thai','Sarabun',Tahoma,sans-serif;font-size:15px;line-height:1.5}
+header{background:linear-gradient(120deg,#0b1f3a,#1c4373);color:#fff;border-bottom:4px solid var(--gd);padding:22px 28px}
+.hw{max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+header h1{margin:4px 0 0;font-size:26px;line-height:1.3}.org{color:#e8d49a;font-weight:500}
+.refbox{margin-top:12px;display:inline-block;border:1px solid var(--gd);border-radius:10px;padding:8px 14px;background:#0a1830;font-size:14px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid transparent;padding:9px 14px;font-weight:500}
+.b1{background:#5a1f2a;color:#fff;border-color:#8a3342}.b2{background:#26405f;color:#fff;border-color:#4a6890}.b3{background:#0d7a63;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,.dz:focus-visible{outline:3px solid var(--gd);outline-offset:2px}
+main{max-width:1280px;margin:auto;padding:20px 16px 48px;display:grid;gap:18px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:14px;padding:20px 22px;min-width:0}
+.card h2{margin:0 0 4px;font-size:18px}.sub{color:var(--mu);font-size:13px;margin:0 0 12px}
+.imp{display:grid;grid-template-columns:1.1fr 1fr .8fr;gap:18px}
+.dz{border:2px dashed var(--ln);border-radius:12px;padding:22px 12px;text-align:center;cursor:pointer;color:var(--mu)}
+.dz:hover,.dz.on{border-color:var(--gd);background:var(--rw)}.dz b{color:var(--tx);display:block}
+.chip{display:flex;justify-content:space-between;border:1px solid var(--ln);background:var(--rw);border-radius:8px;padding:6px 12px;margin-top:6px;font-size:14px}
+.ok{background:#e6f6f1;border:1px solid #9fd8c8;color:#0b5c4a;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:14px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ok{background:#12372f;border-color:#1f6b59;color:#9fe8d2}}
+.err{background:#fdeceb;border:1px solid #f2b8b3;color:#8a1c14;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14px}
+label{display:block;font-size:13px;color:var(--mu);margin:6px 0 2px}
+input,select{font:inherit;border:1px solid var(--ln);background:var(--sf);color:var(--tx);border-radius:8px;padding:8px 10px;width:100%}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.k{border-top:4px solid var(--nv);padding:14px 16px}.k small{color:var(--mu);display:block}.k .v{font-size:24px;font-weight:700;margin:2px 0}
+.k.s{border-color:var(--gd)}.k.l{border-color:var(--gr)}.k.n{border-color:#3d5aa8}.k.p{border-color:#7b879c}
+.alert{border-left:6px solid #e08a00}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:760px;font-size:14px}
+th{background:var(--nv);color:#fff;text-align:left;padding:10px 10px;font-weight:700;white-space:nowrap}
+th.so{cursor:pointer}td{padding:9px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+.r{text-align:right;font-variant-numeric:tabular-nums}tbody tr:nth-child(even){background:var(--rw)}
+tfoot td{font-weight:700;background:var(--lb)}
+.bd{display:inline-block;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:700;white-space:nowrap}
+.bs{background:var(--sb);color:var(--st)}.bl{background:var(--lb);color:var(--lt)}.bp{background:var(--ln);color:var(--tx)}.bo{background:#fde2de;color:#9c1c12}
+.cnt{background:#c2570c;color:#fff;border-radius:999px;padding:2px 12px;font-size:13px;margin-left:8px}
+.filters{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:10px;margin:8px 0 12px}
+.two{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+.neg{color:var(--rd);font-weight:700}.pos{color:var(--gr);font-weight:700}
+.note{background:var(--wn);border:1px solid var(--gd);border-radius:10px;padding:10px 14px;font-size:13.5px;margin-top:12px}
+.jv{background:var(--wn);border:1px solid var(--gd);border-radius:12px;padding:14px}
+.jv h3{margin:0 0 8px;font-size:15px}.jv table{min-width:0}
+.hd{display:none}
+@media (max-width:900px){.imp,.two,.filters{grid-template-columns:1fr}header h1{font-size:21px}}
+@media print{header .btns,.imp,.filters,.nop{display:none!important}body{background:#fff;color:#000}.card{break-inside:avoid;border-color:#999}th{background:#ddd!important;color:#000!important}}
+</style></head><body>
+<header><div class="hw"><div>
+<span class="org" id="org">ระบบคลังภาษีรัฐโปร่งใส · New e-LAAS</span>
+<h1>ระบบตรวจสอบทะเบียนคุมเงินประกันสัญญา<br>กระทบยอดงบทดลอง และปรับปรุงบัญชี</h1>
+<div class="refbox" id="refbox"></div></div>
+<div class="btns"><button class="b1" id="clr">ล้างข้อมูลเริ่มใหม่</button><button class="b2" id="prn">พิมพ์รายงานรวม (A4)</button><button class="b3" id="exp">ส่งออก Excel (สรุป + JV + ทะเบียน)</button></div></div></header>
+<main>
+<section class="card nop"><h2>นำเข้าข้อมูลจากระบบ New e-LAAS และกำหนดวันที่อ้างอิง</h2><p class="sub">รองรับไฟล์ Excel (.xlsx, .xls) จากระบบบัญชีคอมพิวเตอร์ของ อปท.</p>
+<div class="imp"><div><b>1. ไฟล์ทะเบียนคุมเงินรับฝาก (ประกันสัญญา)</b><p class="sub">เพิ่มทีละไฟล์หรือหลายไฟล์พร้อมกันได้ ระบบรวมหลายปีงบประมาณและไม่นำเข้าซ้ำ</p>
+<div class="dz" id="dz1" tabindex="0" role="button"><b>คลิกหรือลากไฟล์ R_GetRegisterOfDeposit… มาวางที่นี่</b>ไฟล์ซ้ำ (เลขที่ใบเสร็จเดิม) จะถูกแทนที่ ไม่นับซ้ำ</div>
+<input type="file" id="f1" accept=".xlsx,.xls" multiple hidden><div id="chips"></div></div>
+<div><b>2. ไฟล์งบทดลอง (Trial Balance)</b> <span class="sub">1 ไฟล์ ณ ปัจจุบัน</span>
+<div class="dz" id="dz2" tabindex="0" role="button"><b>คลิกหรือลากไฟล์งบทดลองมาวางที่นี่</b>ตรวจสอบรหัส 2112010101.001, 2208010101.001 และเงินรับฝากอื่น</div>
+<input type="file" id="f2" accept=".xlsx,.xls" hidden><div id="tbinfo"></div></div>
+<div><b>3. วันที่ปัจจุบัน และเกณฑ์แจ้งเตือน</b>
+<label for="ref">วันที่อ้างอิง</label><input type="date" id="ref"><label for="days">แจ้งเตือนล่วงหน้า (วัน)</label><input type="number" id="days" value="15" min="0">
+<div class="chip" style="display:block;margin-top:10px" id="fyinfo"></div></div></div><div id="msg"></div></section>
+<section id="alert"></section><section class="cards" id="cards"></section>
+<section class="card"><h2>3. รายละเอียดฐานข้อมูลทะเบียนคุมเงินประกันสัญญาทั้งหมด</h2><p class="sub">คลิกหัวตารางเพื่อเรียงลำดับ หรือกรองตามปีงบประมาณ ประเภทบัญชี และค้นหาชื่อผู้รับจ้าง/เลขที่สัญญาได้ทันที</p>
+<div class="filters nop"><select id="ffy" aria-label="ปีงบประมาณ"></select><select id="fty" aria-label="ประเภท"><option value="">แสดงทั้งหมดทุกรายการ</option><option value="S">เฉพาะระยะสั้น</option><option value="L">เฉพาะระยะยาว</option><option value="A">เฉพาะที่แจ้งเตือน</option><option value="P">ไม่มีวันครบกำหนด</option></select><input id="q" placeholder="ค้นหาผู้รับจ้าง / สัญญา / ใบเสร็จ…" aria-label="ค้นหา"></div>
+<div class="tw" id="detail"></div></section>
+<section class="card" id="nextfy"></section>
+<section class="two"><div class="card" id="recon"></div><div class="card" id="jvbox"></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(typeof v==='number')return v;const n=parseFloat(String(v==null?'':v).replace(/[,\s]/g,''));return isNaN(n)?0:n};
+const fmt=n=>(Math.round(n*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const cl=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const pd=s=>{const m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(cl(s));return m?new Date(+m[3]-543,+m[2]-1,+m[1]):null};
+const p2=n=>String(n).padStart(2,'0');
+const td=d=>d?p2(d.getDate())+'/'+p2(d.getMonth()+1)+'/'+(d.getFullYear()+543):'-';
+const TM=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const SC='2112010101.001',LC='2208010101.001';
+let DB={rows:{},files:{},tb:null,org:''},sort={k:'due',d:1};
+try{const s=JSON.parse(localStorage.getItem('gdb')||'null');if(s&&s.rows)DB=s}catch(e){}
+const save=()=>{try{localStorage.setItem('gdb',JSON.stringify(DB))}catch(e){}};
+const msg=(t,e)=>{$('#msg').innerHTML=t?`<div class="${e?'err':'ok'}">${esc(t)}</div>`:''};
+async function sheet(f){const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false})}
+function parseReg(rows){
+ const head=rows.slice(0,12).map(r=>r.join(' ')).join(' ');const m=/ปีงบประมาณ\s*:\s*(\d{4})/.exec(head);
+ if(!m||!rows.some(r=>cl(r[0])==='ลำดับ'))return null;
+ const org=cl(rows.slice(0,6).flat().find(x=>/^(องค์การ|เทศบาล)/.test(cl(x)))||'');
+ const out=[];rows.forEach(r=>{if(/^\d+$/.test(cl(r[0]))&&cl(r[2]))out.push({fy:+m[1],dep:cl(r[1]),rc:cl(r[2]),from:cl(r[3]),ct:cl(r[6]),type:cl(r[7]),amt:num(r[8]),st:cl(r[9]),due:cl(r[10])})});
+ return{fy:+m[1],org,out}}
+function parseTB(rows){
+ const head=rows.slice(0,10).map(r=>r.join(' ')).join(' ');
+ const fy=(/ปีงบประมาณ\s*พ\.ศ\.\s*(\d{4})/.exec(head)||[])[1];const a=/ณ วันที่\s*(\d{1,2})\s*(\S+)\s*(\d{4})/.exec(head);
+ const org=cl(rows.slice(0,6).flat().find(x=>/^(องค์การ|เทศบาล)/.test(cl(x)))||'');
+ const acc=[];rows.forEach(r=>{const i=r.findIndex(c=>/^\d{10}\.\d{3}$/.test(cl(c)));if(i<0)return;
+  const nm=cl(r.slice(0,i).filter(c=>cl(c)&&isNaN(num(c))||/[ก-ฮ]/.test(cl(c))).pop()||'');
+  const n=r.slice(i+1).filter(c=>cl(c)!=='').map(num);if(n.length<2)return;
+  acc.push({code:cl(r[i]),name:nm,bal:n[n.length-1]-n[n.length-2]})});
+ if(!fy||!acc.length)return null;
+ const mi=a?TM.indexOf(a[2]):-1;
+ return{fy:+fy,asof:a?`${a[1]} ${a[2]} ${a[3]}`:'',asofDate:a&&mi>=0?{d:+a[1],m:mi,y:+a[3]}:null,org,
+  s:acc.filter(x=>x.code===SC).reduce((t,x)=>t+x.bal,0),l:acc.filter(x=>x.code===LC).reduce((t,x)=>t+x.bal,0),
+  o:acc.filter(x=>x.code.startsWith('2111020199')&&x.name.includes('ประกันสัญญา')).reduce((t,x)=>t+x.bal,0),hasS:acc.some(x=>x.code===SC),hasL:acc.some(x=>x.code===LC)}}
+async function addRegs(fs){let ok=0,bad=[];
+ for(const f of fs){try{const p=parseReg(await sheet(f));if(!p){bad.push(f.name);continue}
+  Object.keys(DB.rows).forEach(k=>{if(DB.rows[k].fy===p.fy&&DB.files[p.fy])delete DB.rows[k]});
+  p.out.forEach(r=>DB.rows[r.rc+'|'+r.ct]=r);DB.files[p.fy]={n:p.out.length,name:f.name};if(p.org)DB.org=p.org;ok++}catch(e){bad.push(f.name)}}
+ save();msg(bad.length?'อ่านไฟล์ไม่ได้ (ไม่ใช่ทะเบียนคุมเงินรับฝาก): '+bad.join(', '):'นำเข้าทะเบียนสำเร็จ '+ok+' ไฟล์',!!bad.length);render()}
+async function addTB(f){try{const p=parseTB(await sheet(f));if(!p||!(p.hasS||p.hasL)){msg('ไม่พบบัญชี 2112010101.001 หรือ 2208010101.001 ในไฟล์งบทดลอง',1);return}
+ DB.tb=p;if(p.org)DB.org=p.org;if(p.asofDate){const t=p.asofDate,d=new Date(t.y-543,t.m,t.d);$('#ref').value=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+ save();msg('');render()}catch(e){msg('อ่านไฟล์งบทดลองไม่ได้',1)}}
+function analyze(){
+ const rv=$('#ref').value,R=rv?new Date(rv+'T00:00:00'):new Date();R.setHours(0,0,0,0);
+ const fy=R.getMonth()>=9?R.getFullYear()+1:R.getFullYear(),E=new Date(fy,8,30),N=new Date(fy+1,8,30),W=Math.max(0,+$('#days').value||0);
+ const it=[];Object.values(DB.rows).forEach(r=>{if(!/ยังไม่คืน|อายัด|รออนุมัติ/.test(r.st))return;
+  const due=pd(r.due),m=/\/\s*(\d+)\s*(ปี|เดือน|วัน)/.exec(r.type),td_=m?(+m[1])*(m[2]==='ปี'?365:m[2]==='เดือน'?30:1):0;
+  const cls=due?(due<=E?'S':'L'):(td_>365?'L':'S'),days=due?Math.round((due-R)/864e5):null;
+  it.push({...r,dd:due,days,cls,proj:!due,term:r.type.replace(/^.*?\/\s*/,''),al:!!due&&days<=W,nx:cls==='L'&&!!due&&due<=N})});
+ const sum=a=>a.reduce((t,x)=>t+x.amt,0);
+ return{R,fy,E,N,W,it,tot:sum(it),S:sum(it.filter(x=>x.cls==='S')),L:sum(it.filter(x=>x.cls==='L')),P:it.filter(x=>x.proj),nx:it.filter(x=>x.nx),al:it.filter(x=>x.al).sort((a,b)=>a.days-b.days)}}
+const stat=x=>x.proj?'<span class="bd bp">อยู่ระหว่างโครงการ</span>':x.days<0?`<span class="bd bo">เกินกำหนด ${-x.days} วัน</span>`:x.days<=0?'<span class="bd bo">ครบกำหนดวันนี้</span>':`<span class="bd bs">อีก ${x.days} วัน</span>`;
+function render(){
+ const A=analyze();window.A=A;
+ $('#org').textContent=DB.org||'ระบบคลังภาษีรัฐโปร่งใส · New e-LAAS';
+ $('#refbox').innerHTML=`อ้างอิงวันที่ปัจจุบัน <b>${td(A.R)}</b> | ปีงบประมาณปัจจุบัน พ.ศ. <b>${A.fy+543}</b> | ปีงบประมาณถัดไป พ.ศ. <b>${A.fy+544}</b>`;
+ $('#fyinfo').innerHTML=`วันที่อ้างอิง: ${td(A.R)}<br>ปีงบประมาณปัจจุบัน: พ.ศ. ${A.fy+543} (ถึง ${td(A.E)})<br>ปีงบประมาณถัดไป: พ.ศ. ${A.fy+544} (ถึง ${td(A.N)})`;
+ $('#chips').innerHTML=Object.keys(DB.files).sort().map(y=>`<div class="chip"><span>✅ ปีงบฯ ${esc(y)} <small>(${esc(DB.files[y].name)})</small></span><b>${DB.files[y].n} รายการ</b></div>`).join('');
+ const T=DB.tb;
+ $('#tbinfo').innerHTML=T?`<div class="ok">นำเข้าสำเร็จ: ปีงบประมาณ พ.ศ. ${T.fy}${T.asof?' ณ วันที่ '+esc(T.asof):''}<br>ระยะสั้น: <b>${fmt(T.s)}</b> | ระยะยาว: <b>${fmt(T.l)}</b>${T.o?'<br>+ เงินรับฝากอื่น (ประกันสัญญา): <b>'+fmt(T.o)+'</b>':''}${T.fy!==A.fy+543?'<br>⚠️ ปีงบฯ ของงบทดลองไม่ตรงกับวันที่อ้างอิง':''}</div>`:'';
+ // alert
+ $('#alert').innerHTML=A.al.length?`<div class="card alert"><h2>แจ้งเตือนเงินประกันสัญญาครบกำหนด / ใกล้ครบกำหนดภายใน ${A.W} วัน<span class="cnt">${A.al.length} รายการ</span></h2><p class="sub">อ้างอิงจากวันที่ปัจจุบัน ${td(A.R)} — รายการที่ครบกำหนดหรือใกล้ครบกำหนดคืนหลักประกันสัญญา</p><div class="tw"><table><thead><tr><th>สถานะเวลา</th><th>ปีงบฯ</th><th>เลขที่ใบเสร็จ</th><th>ผู้รับจ้าง / คู่สัญญา</th><th>เลขที่โครงการ/สัญญา</th><th>กำหนดจ่ายคืน</th><th class="r">จำนวนเงิน (บาท)</th></tr></thead><tbody>${A.al.map(x=>`<tr><td>${stat(x)}</td><td>${x.fy}</td><td>${esc(x.rc)}</td><td>${esc(x.from)}</td><td>${esc(x.ct)}</td><td><b>${td(x.dd)}</b></td><td class="r">${fmt(x.amt)}</td></tr>`).join('')}</tbody></table></div></div>`:'';
+ const cs=A.it.filter(x=>x.cls==='S').length,cL=A.it.filter(x=>x.cls==='L').length;
+ $('#cards').innerHTML=`<div class="card k"><small>ฐานทะเบียนคุมคงเหลือทั้งหมด</small><div class="v">${fmt(A.tot)}</div>${A.it.length} รายการ (ยังไม่คืน)</div><div class="card k s"><small>เงินประกันสัญญา - ระยะสั้น</small><div class="v">${fmt(A.S)}</div>${cs} รายการ (ครบกำหนด ≤ ${td(A.E)})</div><div class="card k l"><small>เงินประกันสัญญา - ระยะยาว</small><div class="v">${fmt(A.L)}</div>${cL} รายการ (ครบกำหนด &gt; ${td(A.E)})</div><div class="card k n"><small>ระยะยาว → ครบกำหนดปีงบฯ ถัดไป</small><div class="v">${fmt(A.nx.reduce((t,x)=>t+x.amt,0))}</div>${A.nx.length} รายการ (ครบกำหนดในปีงบฯ ${A.fy+544})</div><div class="card k p"><small>อยู่ระหว่างดำเนินการโครงการ</small><div class="v">${fmt(A.P.reduce((t,x)=>t+x.amt,0))}</div>${A.P.length} รายการ (ไม่มีวันครบกำหนด)</div>`;
+ // detail
+ const fys=[...new Set(A.it.map(x=>x.fy))].sort(),cur=$('#ffy').value;
+ $('#ffy').innerHTML='<option value="">ทุกปีงบประมาณ ('+fys.length+' ปี)</option>'+fys.map(y=>`<option ${String(y)===cur?'selected':''} value="${y}">ปีงบฯ ${y}</option>`).join('');
+ const ty=$('#fty').value,q=$('#q').value.toLowerCase();
+ let L=A.it.filter(x=>(!$('#ffy').value||String(x.fy)===$('#ffy').value)&&(!ty||(ty==='A'?x.al:ty==='P'?x.proj:x.cls===ty))&&(!q||(x.from+x.ct+x.rc).toLowerCase().includes(q)));
+ const v=x=>sort.k==='due'?(x.dd?+x.dd:9e15):sort.k==='amt'?x.amt:sort.k==='fy'?x.fy:cl(x[sort.k]);
+ L.sort((a,b)=>(v(a)>v(b)?1:v(a)<v(b)?-1:0)*sort.d);
+ const H=(k,t,c)=>`<th class="${k?'so':''} ${c||''}" ${k?`data-k="${k}"`:''}>${t}${k?' ⇅':''}</th>`;
+ $('#detail').innerHTML=L.length?`<table><thead><tr>${H('','#')}${H('fy','ปีงบฯ')}${H('dep','วันที่รับฝาก')}${H('rc','เลขที่ใบเสร็จ')}${H('from','รับจาก (ผู้รับจ้าง)')}${H('ct','เลขที่โครงการ/สัญญา')}${H('','ระยะเวลา')}${H('due','กำหนดจ่ายคืน')}${H('','สถานะบัญชีปัจจุบัน')}${H('amt','จำนวนเงิน (บาท)','r')}</tr></thead><tbody>${L.map((x,i)=>`<tr><td>${i+1}</td><td><b>${x.fy}</b></td><td>${esc(x.dep)}</td><td>${esc(x.rc)}</td><td>${esc(x.from)}</td><td>${esc(x.ct)}</td><td>${esc(x.term)}</td><td>${x.proj?esc(x.due)||'-':'<b>'+td(x.dd)+'</b><br>'+stat(x)}</td><td><span class="bd ${x.cls==='S'?'bs':'bl'}">เงินประกันสัญญา - ${x.cls==='S'?'ระยะสั้น':'ระยะยาว'}</span></td><td class="r">${fmt(x.amt)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="9">รวม ${L.length} รายการ</td><td class="r">${fmt(L.reduce((t,x)=>t+x.amt,0))}</td></tr></tfoot></table>`:'<p class="sub">ยังไม่มีข้อมูล — นำเข้าไฟล์ทะเบียนคุมเงินรับฝากด้านบน</p>';
+ // next fy
+ const nx=A.nx.sort((a,b)=>a.dd-b.dd),nt=nx.reduce((t,x)=>t+x.amt,0);
+ $('#nextfy').innerHTML=`<h2>รายการเงินประกันสัญญา - ระยะยาว ที่จะครบกำหนดชำระในปีงบประมาณถัดไป (ปีงบฯ ${A.fy+544} : 1 ต.ค. ${A.fy+543} - 30 ก.ย. ${A.fy+544})</h2><p class="sub">รายการที่ปัจจุบันเป็นระยะยาว แต่ครบกำหนดจ่ายคืนภายในปีงบประมาณ ${A.fy+544} (ณ สิ้นปีงบประมาณ ${A.fy+543} ต้องโอนปรับปรุงจากระยะยาวเป็นระยะสั้น) — ยอดรวม <b>${nx.length} รายการ | ${fmt(nt)} บาท</b></p>`+(nx.length?`<div class="tw"><table><thead><tr><th>ลำดับ</th><th>ปีงบฯ</th><th>วันที่รับฝาก</th><th>เลขที่ใบเสร็จ</th><th>ผู้รับจ้าง / คู่สัญญา</th><th>เลขที่โครงการ/สัญญา</th><th>กำหนดจ่ายคืน</th><th class="r">จำนวนเงิน (บาท)</th></tr></thead><tbody>${nx.map((x,i)=>`<tr><td>${i+1}</td><td>${x.fy}</td><td>${esc(x.dep)}</td><td>${esc(x.rc)}</td><td>${esc(x.from)}</td><td>${esc(x.ct)}</td><td><b>${td(x.dd)}</b></td><td class="r">${fmt(x.amt)}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="7">รวมรายการระยะยาวที่จะครบกำหนดในปีงบประมาณ ${A.fy+544} (${nx.length} รายการ)</td><td class="r">${fmt(nt)}</td></tr></tfoot></table></div>`:'<p class="sub">ไม่มีรายการ</p>');
+ // recon
+ if(!T){$('#recon').innerHTML='<h2>1. ตารางเปรียบเทียบยอดทะเบียนคุม กับ งบทดลอง</h2><p class="sub">นำเข้าไฟล์งบทดลองเพื่อกระทบยอด</p>';$('#jvbox').innerHTML='<h2>2. การบันทึกบัญชีปรับปรุง (JV)</h2><p class="sub">ยังไม่มีข้อมูล</p>';return}
+ const dS=A.S-T.s,dL=A.L-T.l,dT=A.tot-T.s-T.l,sg=d=>Math.abs(d)<.005?'<span class="pos">0.00 (ตรงกัน)</span>':`<span class="neg">${d>0?'+':'-'}${fmt(Math.abs(d))}</span>`;
+ const R3=(n,c,a,b,d)=>`<tr><td><b>${n}</b><br><small>${c}</small></td><td class="r">${fmt(a)}</td><td class="r">${fmt(b)}</td><td class="r">${sg(d)}</td></tr>`;
+ $('#recon').innerHTML=`<h2>1. ตารางเปรียบเทียบยอดทะเบียนคุม กับ งบทดลอง (ณ ปัจจุบัน)</h2><p class="sub">ข้อมูลอ้างอิงจากงบทดลอง ปีงบประมาณ พ.ศ. ${T.fy}${T.asof?' ณ วันที่ '+esc(T.asof):''}</p><div class="tw"><table><thead><tr><th>ชื่อบัญชี / รหัสบัญชี</th><th class="r">ยอดตามทะเบียนคุม</th><th class="r">ยอดคงเหลือในงบทดลอง</th><th class="r">ผลต่าง (ทะเบียน - งบทดลอง)</th></tr></thead><tbody>${R3('เงินประกันสัญญา - ระยะสั้น',SC,A.S,T.s,dS)}${R3('เงินประกันสัญญา - ระยะยาว',LC,A.L,T.l,dL)}</tbody><tfoot><tr><td>รวมเงินประกันสัญญาทั้งหมด</td><td class="r">${fmt(A.tot)}</td><td class="r">${fmt(T.s+T.l)}</td><td class="r">${sg(dT)}</td></tr></tfoot></table></div>${T.o?`<div class="note">⚠️ <b>พบบัญชีเงินรับฝากอื่น (ประกันสัญญา):</b> บัญชี "เงินรับฝากอื่น - ระยะสั้น … ประกันสัญญา" (2111020199.999) มียอดคงเหลือในงบทดลอง <b>${fmt(T.o)}</b> บาท (แยกต่างหากจากรหัส ${SC})</div>`:''}${Math.abs(dT)>=.005?`<div class="note">⚠️ ยอดรวมทะเบียนคุมไม่ตรงกับงบทดลอง ${fmt(Math.abs(dT))} บาท — ตรวจสอบรายการรับ/คืนที่ยังไม่ได้บันทึกบัญชี (ไม่ใช่ปัญหารหัสผิดหมวด)</div>`:''}${A.P.length?`<div class="note">ℹ️ มี ${A.P.length} รายการที่ไม่มีวันครบกำหนด จัดหมวดตามระยะเวลาประกันตอนรับไว้ (ไม่เกิน 1 ปี = ระยะสั้น)</div>`:''}`;
+ let jv='';const row=(c,n,d,k)=>`<tr><td><b>${d?'เดบิต':'เครดิต'} ${n}</b><br><small>${c}</small></td><td class="r">${d?fmt(k):'-'}</td><td class="r">${d?'-':fmt(k)}</td></tr>`;
+ const jt=(t,s,d,k)=>`<div class="jv" style="margin-bottom:12px"><h3>${t}</h3><p class="sub">${s}</p><table><thead><tr><th>ชื่อบัญชี / รหัสบัญชี</th><th class="r">เดบิต</th><th class="r">เครดิต</th></tr></thead><tbody>${row(d[0],d[1],1,k)}${row(d[2],d[3],0,k)}</tbody></table></div>`;
+ const nm={S:'เงินประกันสัญญา - ระยะสั้น',L:'เงินประกันสัญญา - ระยะยาว'},J=[];
+ if(Math.abs(dS)>=.005&&Math.abs(dT)<.005){const k=Math.abs(dS),f=dS>0?['L','S']:['S','L'];J.push({t:'JV ปรับปรุงรหัสบัญชีผิดหมวด',d:f,k,s:`โอนปรับปรุงเงินประกันสัญญาที่บันทึกไว้เกินใน${nm[f[0]]} เข้า${nm[f[1]]} ให้ตรงตามทะเบียนคุม`})}
+ if(nx.length)J.push({t:`JV ปรับปรุงสิ้นปีงบประมาณ ${A.fy+543}`,d:['L','S'],k:nt,s:`โอนเงินประกันสัญญา - ระยะยาว ที่จะครบกำหนดในปีงบประมาณ ${A.fy+544} (${nx.length} รายการ) เป็นระยะสั้น`});
+ window.JVS=J;const code=x=>x==='S'?SC:LC;
+ $('#jvbox').innerHTML='<h2>2. การบันทึกบัญชีปรับปรุง (ใบผ่านรายการทั่วไป JV)</h2><p class="sub">แสดงคู่บัญชีปรับปรุงยอดงบทดลองให้ตรงกับทะเบียนคุม ณ ปัจจุบัน และรายการโอนสิ้นปี</p>'+(J.length?J.map(j=>jt(j.t,j.s,[code(j.d[0]),nm[j.d[0]],code(j.d[1]),nm[j.d[1]]],j.k)).join(''):'<div class="ok">ยอดทะเบียนคุมตรงกับงบทดลองทั้งสองบัญชี ไม่ต้องปรับปรุงรหัสบัญชี</div>')}
+async function exportX(){
+ const A=window.A,wb=XLSX.utils.book_new(),T=DB.tb,add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);
+ const s=[['สรุปการตรวจสอบทะเบียนคุมเงินประกันสัญญา'],['วันที่อ้างอิง',td(A.R)],[],['รายการ','ทะเบียนคุม','งบทดลอง','ผลต่าง']];
+ if(T){s.push([SC+' ระยะสั้น',A.S,T.s,A.S-T.s],[LC+' ระยะยาว',A.L,T.l,A.L-T.l],['รวม',A.tot,T.s+T.l,A.tot-T.s-T.l])}else s.push(['รวมทะเบียนคุม',A.tot]);
+ add('สรุป',s);
+ const jv=[['รายการ','รหัสบัญชี','ชื่อบัญชี','เดบิต','เครดิต']];(window.JVS||[]).forEach(j=>{const n={S:['เงินประกันสัญญา - ระยะสั้น',SC],L:['เงินประกันสัญญา - ระยะยาว',LC]};jv.push([j.t,n[j.d[0]][1],n[j.d[0]][0],j.k,''],['',n[j.d[1]][1],n[j.d[1]][0],'',j.k])});add('JV',jv);
+ add('ทะเบียนคงเหลือ',[['ปีงบฯ','วันที่รับฝาก','เลขที่ใบเสร็จ','ผู้รับจ้าง','เลขที่สัญญา','ระยะเวลา','กำหนดจ่ายคืน','ประเภทบัญชี','จำนวนเงิน']].concat(A.it.map(x=>[x.fy,x.dep,x.rc,x.from,x.ct,x.term,x.dd?td(x.dd):x.due,x.cls==='S'?'ระยะสั้น':'ระยะยาว',x.amt])));
+ add('ครบกำหนดปีถัดไป',[['เลขที่ใบเสร็จ','ผู้รับจ้าง','เลขที่สัญญา','กำหนดจ่ายคืน','จำนวนเงิน']].concat(A.nx.map(x=>[x.rc,x.from,x.ct,td(x.dd),x.amt])));
+ const buf=XLSX.write(wb,{type:'array',bookType:'xlsx'}),blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+ try{const d=await claude.use('downloads');if(!d)throw 0;await d.save({filename:'ตรวจทะเบียนประกันสัญญา_'+td(A.R).replace(/\//g,'-')+'.xlsx',data:blob})}
+ catch(e){if(e&&e.code==='declined')return;try{const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='guarantee-check.xlsx';a.click()}catch(x){msg('ส่งออกไฟล์ไม่สำเร็จในหน้านี้',1)}}}
+function zone(z,inp,fn){const d=$(z),i=$(inp);d.onclick=()=>i.click();d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();i.click()}};
+ ['dragenter','dragover'].forEach(v=>d.addEventListener(v,e=>{e.preventDefault();d.classList.add('on')}));['dragleave','drop'].forEach(v=>d.addEventListener(v,e=>{e.preventDefault();d.classList.remove('on')}));
+ d.addEventListener('drop',e=>fn([...e.dataTransfer.files]));i.onchange=()=>{fn([...i.files]);i.value=''}}
+zone('#dz1','#f1',f=>f.length&&addRegs(f));zone('#dz2','#f2',f=>f[0]&&addTB(f[0]));
+$('#ref').value=(()=>{const d=new Date();return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())})();
+['#ref','#days','#ffy','#fty','#q'].forEach(s=>$(s).addEventListener('input',render));
+$('#detail').addEventListener('click',e=>{const t=e.target.closest('th[data-k]');if(!t)return;sort=sort.k===t.dataset.k?{k:sort.k,d:-sort.d}:{k:t.dataset.k,d:1};render()});
+$('#clr').onclick=()=>{if(confirm('ล้างข้อมูลทะเบียนและงบทดลองที่นำเข้าทั้งหมด?')){DB={rows:{},files:{},tb:null,org:''};save();msg('');render()}};
+$('#prn').onclick=()=>window.print();$('#exp').onclick=exportX;
+if(DB.tb&&DB.tb.asofDate){const t=DB.tb.asofDate,d=new Date(t.y-543,t.m,t.d);$('#ref').value=d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+render();
+</script></body></html>
